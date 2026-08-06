@@ -74,7 +74,3 @@ to test the API.
 | GET | /tasks/{task_id} | Get a task by ID |
 | POST | /tasks | Create a task |
 | PUT | /tasks/{task_id} | Update a task |
-
-## Author
-
-Pallavi
