@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
+
 tasks = [
     {
         "id": 1,
@@ -13,6 +15,12 @@ tasks = [
         "completed": True
     }
 ]
+
+class Task(BaseModel):
+    title: str
+    completed: bool
+
+
 @app.get("/")
 def root():
     return {
@@ -21,14 +29,19 @@ def root():
         "endpoints": ["/tasks"]
     }
 
+
 @app.get("/health")
 def health():
     return {
         "status": "ok"
     }
+
+
 @app.get("/tasks")
 def get_tasks():
     return tasks
+
+
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
     for task in tasks:
@@ -36,6 +49,18 @@ def get_task(task_id: int):
             return task
 
     raise HTTPException(
-    status_code=404,
-    detail="Task not found"
-)
+        status_code=404,
+        detail="Task not found"
+    )
+
+
+@app.post("/tasks")
+def create_task(task: Task):
+    new_task = {
+        "id": len(tasks) + 1,
+        "title": task.title,
+        "completed": task.completed
+    }
+
+    tasks.append(new_task)
+    return new_task
