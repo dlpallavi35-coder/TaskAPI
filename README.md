@@ -1,16 +1,18 @@
 # Task API
 
-A simple REST API built with FastAPI for managing tasks.
+A simple REST API built using FastAPI to manage tasks in memory.
 
 ## Features
 
-- Get all tasks
-- Get a task by ID
+- View all tasks
+- View a task by ID
 - Create a new task
 - Update an existing task
+- Delete a task
 - Health check endpoint
+- In-memory storage (no database)
 
-## Tech Stack
+## Technologies Used
 
 - Python
 - FastAPI
@@ -36,9 +38,7 @@ cd TaskAPI
 python -m venv venv
 ```
 
-4. Activate the virtual environment:
-
-**Windows**
+4. Activate the virtual environment (Windows):
 
 ```bash
 venv\Scripts\activate
@@ -50,19 +50,17 @@ venv\Scripts\activate
 pip install fastapi uvicorn
 ```
 
-## Run the application
+## Run the Application
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Open:
+Open your browser and visit:
 
 ```
 http://127.0.0.1:8000/docs
 ```
-
-to test the API.
 
 ## API Endpoints
 
@@ -72,5 +70,6 @@ to test the API.
 | GET | /health | Health check |
 | GET | /tasks | Get all tasks |
 | GET | /tasks/{task_id} | Get a task by ID |
-| POST | /tasks | Create a task |
+| POST | /tasks | Create a new task |
 | PUT | /tasks/{task_id} | Update a task |
+| DELETE | /tasks/{task_id} | Delete a task |
