@@ -115,29 +115,25 @@ def get_task(task_id: int):
 # -----------------------------
 # Create Task
 # -----------------------------
-@app.post(
-    "/tasks",
-    status_code=status.HTTP_201_CREATED,
-    summary="Create a new task"
-)
+@app.post("/tasks", status_code=201)
 def create_task(task: TaskCreate):
 
-    if task.title.strip() == "":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Title cannot be empty"
-        )
+    if not task.title.strip():
+        raise HTTPException(status_code=400, detail="Title is required")
 
-    new_task = {
-        "id": len(tasks) + 1,
+    cursor.execute(
+        "INSERT INTO tasks (title, done) VALUES (?, ?)",
+        (task.title, False)
+    )
+    conn.commit()
+
+    task_id = cursor.lastrowid
+
+    return {
+        "id": task_id,
         "title": task.title,
         "done": False
     }
-
-    tasks.append(new_task)
-
-    return new_task
-
 
 # -----------------------------
 # Update Task
