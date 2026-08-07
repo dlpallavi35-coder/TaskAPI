@@ -78,25 +78,38 @@ def health():
 # -----------------------------
 # Get All Tasks
 # -----------------------------
-@app.get("/tasks", summary="Get all tasks")
+@app.get("/tasks")
 def get_tasks():
-    return tasks
+    cursor.execute("SELECT * FROM tasks")
+    rows = cursor.fetchall()
 
+    tasks = []
+    for row in rows:
+        tasks.append({
+            "id": row["id"],
+            "title": row["title"],
+            "done": bool(row["done"])
+        })
+
+    return tasks
 
 # -----------------------------
 # Get One Task
 # -----------------------------
-@app.get("/tasks/{task_id}", summary="Get task by ID")
+@app.get("/tasks/{task_id}")
 def get_task(task_id: int):
+    cursor.execute("SELECT * FROM tasks WHERE id = ?", (task_id,))
+    row = cursor.fetchone()
 
-    for task in tasks:
-        if task["id"] == task_id:
-            return task
+    if row is None:
+        raise HTTPException(status_code=404, detail="Task not found")
 
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="Task not found"
-    )
+    return {
+        "id": row["id"],
+        "title": row["title"],
+        "done": bool(row["done"])
+    }
+    
 
 
 # -----------------------------
