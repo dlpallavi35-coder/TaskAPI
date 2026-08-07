@@ -12,6 +12,8 @@ app = FastAPI(
 # -----------------------------
 
 conn = sqlite3.connect("tasks.db", check_same_thread=False)
+import os
+print(os.path.abspath("tasks.db"))
 conn.row_factory = sqlite3.Row
 cursor = conn.cursor()
 
