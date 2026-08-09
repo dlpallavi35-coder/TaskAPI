@@ -187,7 +187,7 @@ your tasks remain in the database because Docker preserves the data inside the v
 
 The screenshot below shows the data stored in the PostgreSQL database.
 
-![Database Screenshot](images/database.png)
+![Database Screenshot](images/postgres_task.png)
 
 ---
 
