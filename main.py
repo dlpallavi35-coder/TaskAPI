@@ -1,4 +1,4 @@
-import sqlite3
+from database import conn, cursor
 from fastapi import FastAPI, HTTPException, Response, status
 from pydantic import BaseModel
 
@@ -7,36 +7,9 @@ app = FastAPI(
     description="A simple Task Management API built with FastAPI.",
     version="1.0"
 )
-# -----------------------------
-# SQLite Database
-# -----------------------------
 
-conn = sqlite3.connect("tasks.db", check_same_thread=False)
-import os
-print(os.path.abspath("tasks.db"))
-conn.row_factory = sqlite3.Row
-cursor = conn.cursor()
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS tasks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    done BOOLEAN NOT NULL
-)
-""")
-conn.commit()
-cursor.execute("SELECT COUNT(*) FROM tasks")
-count = cursor.fetchone()[0]
-if count == 0:
-    cursor.executemany(
-        "INSERT INTO tasks (title, done) VALUES (?, ?)",
-        [
-            ("Buy Milk", False),
-            ("Study FastAPI", True),
-            ("Finish Assignment", False)
-        ]
-    )
-    conn.commit()
+
 # -----------------------------
 # Request Models
 # -----------------------------
@@ -100,7 +73,7 @@ def get_tasks():
 # -----------------------------
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
-    cursor.execute("SELECT * FROM tasks WHERE id = ?", (task_id,))
+    cursor.execute("SELECT * FROM tasks WHERE id = %s", (task_id,))
     row = cursor.fetchone()
 
     if row is None:
@@ -124,12 +97,13 @@ def create_task(task: TaskCreate):
         raise HTTPException(status_code=400, detail="Title is required")
 
     cursor.execute(
-        "INSERT INTO tasks (title, done) VALUES (?, ?)",
-        (task.title, False)
-    )
+    "INSERT INTO tasks (title, done) VALUES (%s, %s) RETURNING id",
+    (task.title, False)
+)
     conn.commit()
 
-    task_id = cursor.lastrowid
+    task_id = cursor.fetchone()["id"]
+    conn.commit()
 
     return {
         "id": task_id,
@@ -149,7 +123,7 @@ def update_task(task_id: int, updated_task: TaskUpdate):
             detail="Title cannot be empty"
         )
 
-    cursor.execute("SELECT * FROM tasks WHERE id = ?", (task_id,))
+    cursor.execute("SELECT * FROM tasks WHERE id = %s", (task_id,))
     row = cursor.fetchone()
 
     if row is None:
@@ -159,9 +133,9 @@ def update_task(task_id: int, updated_task: TaskUpdate):
         )
 
     cursor.execute(
-        "UPDATE tasks SET title = ?, done = ? WHERE id = ?",
-        (updated_task.title, updated_task.done, task_id)
-    )
+    "UPDATE tasks SET title = %s, done = %s WHERE id = %s",
+    (updated_task.title, updated_task.done, task_id)
+)
     conn.commit()
 
     return {
@@ -181,7 +155,7 @@ def update_task(task_id: int, updated_task: TaskUpdate):
 )
 def delete_task(task_id: int):
 
-    cursor.execute("SELECT * FROM tasks WHERE id = ?", (task_id,))
+    cursor.execute("SELECT * FROM tasks WHERE id = %s", (task_id,))
     row = cursor.fetchone()
 
     if row is None:
@@ -190,7 +164,7 @@ def delete_task(task_id: int):
             detail="Task not found"
         )
 
-    cursor.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    cursor.execute("DELETE FROM tasks WHERE id = %s", (task_id,))
     conn.commit()
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
