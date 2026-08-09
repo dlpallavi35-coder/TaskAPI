@@ -1,121 +1,205 @@
-# Task API
+# Task API (FastAPI + PostgreSQL + Docker)
 
-A simple REST API built using **FastAPI** and **SQLite** to manage tasks. The API supports full CRUD (Create, Read, Update, Delete) operations, and all task data is stored in a SQLite database so it persists even after the server is restarted.
+A REST API built with **FastAPI** and **PostgreSQL** that supports full CRUD (Create, Read, Update, Delete) operations for managing tasks.
+
+The application is containerized using **Docker Compose**, allowing both the API and PostgreSQL database to start with a single command.
+
+---
 
 ## Features
 
-* View all tasks
-* View a task by ID
-* Create a new task
-* Update an existing task
-* Delete a task
-* Health check endpoint
-* SQLite database storage
-* Automatic database and table creation on first run
+- Create tasks
+- View all tasks
+- View a task by ID
+- Update tasks
+- Delete tasks
+- Health check endpoint
+- PostgreSQL database
+- Docker Compose support
+- Persistent database using Docker volumes
+
+---
 
 ## Technologies Used
 
-* Python
-* FastAPI
-* SQLite
-* Uvicorn
+- Python
+- FastAPI
+- PostgreSQL
+- Docker
+- Docker Compose
+- psycopg2
+- Uvicorn
+- python-dotenv
 
-## Why SQLite?
+---
 
-SQLite was chosen because it is a lightweight, serverless database that requires no separate installation or database server. It stores all data in a single file, making it simple to use for small projects and ideal for learning SQL and backend development.
-
-## Database Location
-
-The application automatically creates the database file:
+## Project Structure
 
 ```
-tasks.db
+TaskAPI/
+│
+├── main.py
+├── database.py
+├── Dockerfile
+├── compose.yaml
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── images/
+│   └── database.png
 ```
 
-The database file is stored in the project root directory (the same folder as `main.py`).
+---
 
-If the database or table does not exist, the application creates them automatically when the server starts.
+## Environment Variables
 
-## Installation
+Copy the example environment file.
 
-1. Clone the repository:
+```
+cp .env.example .env
+```
+
+Windows Command Prompt
+
+```
+copy .env.example .env
+```
+
+PowerShell
+
+```
+Copy-Item .env.example .env
+```
+
+The `.env` file should contain:
+
+```
+DATABASE_URL=postgresql://postgres:dev@db:5432/tasks
+```
+
+Do **not** commit `.env` to GitHub.
+
+---
+
+## Run the Project
+
+Clone the repository
 
 ```bash
 git clone https://github.com/dlpallavi35-coder/TaskAPI.git
 ```
 
-2. Move into the project directory:
+Move into the project
 
 ```bash
 cd TaskAPI
 ```
 
-3. Create a virtual environment:
+Copy
 
-```bash
-python -m venv venv
+```
+.env.example
 ```
 
-4. Activate the virtual environment (Windows):
+to
 
-```bash
-venv\Scripts\activate
+```
+.env
 ```
 
-5. Install the required packages:
+Start everything
 
 ```bash
-pip install fastapi uvicorn
+docker compose up
 ```
 
-## Run the Application
+The command starts
 
-Start the server using:
+- PostgreSQL database
+- FastAPI application
 
-```bash
-uvicorn main:app --reload
-```
-
-The application automatically creates:
-
-* `tasks.db`
-* `tasks` table (if it does not already exist)
-* Three sample tasks (only on the first run)
-
-Open your browser and visit:
+Visit
 
 ```
 http://127.0.0.1:8000/docs
 ```
 
+to access the Swagger UI.
+
+---
+
 ## API Endpoints
 
-| Method | Endpoint         | Description       |
-| ------ | ---------------- | ----------------- |
-| GET    | /                | Root endpoint     |
-| GET    | /health          | Health check      |
-| GET    | /tasks           | Get all tasks     |
-| GET    | /tasks/{task_id} | Get a task by ID  |
-| POST   | /tasks           | Create a new task |
-| PUT    | /tasks/{task_id} | Update a task     |
-| DELETE | /tasks/{task_id} | Delete a task     |
+| Method | Endpoint | Description | Success Code |
+|----------|----------------|-----------------------|-------------|
+| GET | / | Root endpoint | 200 |
+| GET | /health | Health check | 200 |
+| GET | /tasks | Get all tasks | 200 |
+| GET | /tasks/{id} | Get task by ID | 200 |
+| POST | /tasks | Create task | 201 |
+| PUT | /tasks/{id} | Update task | 200 |
+| DELETE | /tasks/{id} | Delete task | 204 |
 
-## Example SQL Query
+Unknown task IDs return **404 Not Found**.
 
-The following SQL query was executed using DB Browser for SQLite:
+---
 
-```sql
-SELECT * FROM tasks;
+## Example curl Request
+
+Create a new task
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/tasks \
+-H "Content-Type: application/json" \
+-d "{\"title\":\"Learn Docker\"}"
 ```
+
+Example response
+
+```
+HTTP/1.1 201 Created
+```
+
+---
+
+## Database Persistence
+
+The PostgreSQL database uses a Docker volume.
+
+After creating tasks,
+
+```bash
+docker compose down
+```
+
+and then
+
+```bash
+docker compose up
+```
+
+your tasks remain in the database because Docker preserves the data inside the volume.
+
+---
 
 ## Database Screenshot
 
+The screenshot below shows the data stored in the PostgreSQL database.
 
 ![Database Screenshot](images/database.png)
-## PostgreSQL in Docker
 
-Run the PostgreSQL database using Docker:
+---
 
-```bash
-docker run --name taskdb -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=tasks -p 5432:5432 -v taskdata:/var/lib/postgresql/data -d postgres:17
+## Requirements
+
+Python dependencies are listed in
+
 ```
+requirements.txt
+```
+
+Docker installs these automatically while building the application image.
+
+---
+
