@@ -101,19 +101,14 @@ def create_task(task: TaskCreate):
         raise HTTPException(status_code=400, detail="Title is required")
 
     cursor.execute(
-    "INSERT INTO tasks (title, done) VALUES (%s, %s) RETURNING id",
+    "INSERT INTO tasks (title, done) VALUES (%s, %s) RETURNING *",
     (task.title, False)
 )
+
+    new_task = cursor.fetchone()
     conn.commit()
 
-    task_id = cursor.fetchone()["id"]
-    conn.commit()
-
-    return {
-        "id": task_id,
-        "title": task.title,
-        "done": False
-    }
+    return new_task
 
 # -----------------------------
 # Update Task
@@ -131,11 +126,10 @@ def update_task(task_id: int, updated_task: TaskUpdate):
     row = cursor.fetchone()
 
     if row is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Task not found"
-        )
-
+        return JSONResponse(
+    status_code=404,
+    content={"error":"Task not found"}
+)
     cursor.execute(
     "UPDATE tasks SET title = %s, done = %s WHERE id = %s",
     (updated_task.title, updated_task.done, task_id)
@@ -163,10 +157,10 @@ def delete_task(task_id: int):
     row = cursor.fetchone()
 
     if row is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Task not found"
-        )
+        return JSONResponse(
+    status_code=404,
+    content={"error":"Task not found"}
+)
 
     cursor.execute("DELETE FROM tasks WHERE id = %s", (task_id,))
     conn.commit()
