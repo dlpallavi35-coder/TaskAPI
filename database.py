@@ -1,5 +1,7 @@
 import os
 import psycopg2
+import time
+import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 
@@ -7,10 +9,18 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-conn = psycopg2.connect(
-    DATABASE_URL,
-    cursor_factory=RealDictCursor
-)
+for _ in range(10):
+    try:
+        conn = psycopg2.connect(
+            DATABASE_URL,
+            cursor_factory=RealDictCursor
+        )
+        break
+    except psycopg2.OperationalError:
+        print("Waiting for PostgreSQL...")
+        time.sleep(2)
+else:
+    raise Exception("Could not connect to PostgreSQL")
 
 cursor = conn.cursor()
 
