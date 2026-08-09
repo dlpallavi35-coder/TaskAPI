@@ -1,4 +1,5 @@
 from database import conn, cursor
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, HTTPException, Response, status
 from pydantic import BaseModel
 
@@ -77,7 +78,10 @@ def get_task(task_id: int):
     row = cursor.fetchone()
 
     if row is None:
-        raise HTTPException(status_code=404, detail="Task not found")
+        return JSONResponse(
+        status_code=404,
+        content={"error": "Task not found"}
+    )
 
     return {
         "id": row["id"],
