@@ -1,6 +1,6 @@
 from database import conn, cursor
 from fastapi.responses import JSONResponse
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, Response, status, Header
 from pydantic import BaseModel
 import os
 from dotenv import load_dotenv
@@ -117,6 +117,32 @@ def login(user: LoginRequest):
             status_code=401,
             detail="Invalid login credentials"
         )
+@app.get("/public/info", summary="Public information")
+def public_info():
+    return {
+        "message": "Welcome stranger! This info is public."
+    }
+from fastapi import Request
+
+@app.get("/protected/profile", summary="Protected profile")
+def protected_profile(authorization: str = Header(None)):
+    print("Authorization header:", authorization)
+    if (
+        authorization is None
+        or not authorization.startswith("Bearer ")
+        or authorization.split("Bearer ")[1].strip() == ""
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Access token required"
+        )
+
+    token = authorization.split("Bearer ")[1]
+
+    return {
+        "message": "Access token received",
+        "token": token
+    }
 # -----------------------------
 # Get All Tasks
 # -----------------------------
