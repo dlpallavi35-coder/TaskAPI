@@ -45,6 +45,30 @@ class SignUpRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+from fastapi import Depends
+def verify_user(authorization: str = Header(None)):
+    print("Authorization:", authorization)
+    if (
+        authorization is None
+        or not authorization.startswith("Bearer ")
+        or authorization.split("Bearer ")[1].strip() == ""
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Access token required"
+        )
+
+    token = authorization.split("Bearer ")[1]
+    print("Token:", token[:20])
+    try:
+        response = supabase.auth.get_user(token)
+        return response.user
+
+    except Exception:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token"
+        )
 # -----------------------------
 # Root Endpoint
 # -----------------------------
@@ -124,36 +148,30 @@ def public_info():
     }
 from fastapi import Request
 
-@app.get("/protected/profile", summary="Protected profile")
-def protected_profile(authorization: str = Header(None)):
-
-    # Check if Authorization header exists
-    if (
-        authorization is None
-        or not authorization.startswith("Bearer ")
-        or authorization.split("Bearer ")[1].strip() == ""
-    ):
-        return JSONResponse(
-            status_code=401,
-            content={"error": "Access token required"}
-        )
-
-    token = authorization.split("Bearer ")[1]
-
+@app.get("/protected/profile")
+def protected_profile(user=Depends(verify_user)):
+    return {
+        "id": user.id,
+        "email": user.email,
+        "created_at": user.created_at
+    }
+@app.post("/auth/logout", status_code=204)
+def logout(user=Depends(verify_user)):
     try:
-        response = supabase.auth.get_user(token)
-
-        return {
-            "id": response.user.id,
-            "email": response.user.email,
-            "created_at": response.user.created_at
-        }
+        supabase.auth.sign_out()
+        return Response(status_code=204)
 
     except Exception:
-        return JSONResponse(
-            status_code=401,
-            content={"error": "Invalid or expired token"}
+        raise HTTPException(
+            status_code=400,
+            detail="Logout failed"
         )
+@app.get("/protected/dashboard")
+def dashboard(user=Depends(verify_user)):
+    return {
+        "message": "Welcome to your dashboard!",
+        "email": user.email
+    }
 # -----------------------------
 # Get All Tasks
 # -----------------------------
