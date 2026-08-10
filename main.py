@@ -2,6 +2,8 @@ from database import conn, cursor
 from fastapi.responses import JSONResponse
 from fastapi import FastAPI, HTTPException, Response, status, Header
 from pydantic import BaseModel
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Security
 import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
@@ -20,7 +22,7 @@ app = FastAPI(
     description="A simple Task Management API built with FastAPI.",
     version="1.0"
 )
-
+security = HTTPBearer()
 
 
 # -----------------------------
@@ -46,20 +48,17 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 from fastapi import Depends
-def verify_user(authorization: str = Header(None)):
-    print("Authorization:", authorization)
-    if (
-        authorization is None
-        or not authorization.startswith("Bearer ")
-        or authorization.split("Bearer ")[1].strip() == ""
-    ):
+def verify_user(
+    credentials: HTTPAuthorizationCredentials = Security(security)
+):
+    if credentials is None:
         raise HTTPException(
-            status_code=401,
-            detail="Access token required"
-        )
+        status_code=401,
+        detail="Access token required"
+    )
 
-    token = authorization.split("Bearer ")[1]
-    print("Token:", token[:20])
+    token = credentials.credentials
+
     try:
         response = supabase.auth.get_user(token)
         return response.user
