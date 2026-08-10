@@ -37,7 +37,14 @@ class TaskUpdate(BaseModel):
     title: str
     done: bool
 
+class SignUpRequest(BaseModel):
+    email: str
+    password: str
 
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
 # -----------------------------
 # Root Endpoint
 # -----------------------------
@@ -62,7 +69,54 @@ def health():
         "status": "ok"
     }
 
+@app.post("/auth/signup", status_code=201, summary="Sign up")
+def signup(user: SignUpRequest):
+    if not user.email.strip() or not user.password.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Email and password are required"
+    ) 
+    try:
+        response = supabase.auth.sign_up(
+            {
+                "email": user.email,
+                "password": user.password,
+            }
+        )
 
+        return {
+            "user": response.user.model_dump()
+        }
+       
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+@app.post("/auth/login", summary="Log in")
+def login(user: LoginRequest):
+
+    if not user.email.strip() or not user.password.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Email and password are required"
+        )
+
+    try:
+        response = supabase.auth.sign_in_with_password(
+            {
+                "email": user.email,
+                "password": user.password,
+            }
+        )
+
+        return {
+            "access_token": response.session.access_token,
+            "refresh_token": response.session.refresh_token
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid login credentials"
+        )
 # -----------------------------
 # Get All Tasks
 # -----------------------------
@@ -153,7 +207,6 @@ def update_task(task_id: int, updated_task: TaskUpdate):
         "title": updated_task.title,
         "done": updated_task.done
     }
-
 
 # -----------------------------
 # Delete Task
