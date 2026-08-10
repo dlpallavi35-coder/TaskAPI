@@ -2,6 +2,18 @@ from database import conn, cursor
 from fastapi.responses import JSONResponse
 from fastapi import FastAPI, HTTPException, Response, status
 from pydantic import BaseModel
+import os
+from dotenv import load_dotenv
+from supabase import create_client, Client
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+supabase: Client = create_client(
+    SUPABASE_URL,
+    SUPABASE_KEY
+)
 
 app = FastAPI(
     title="Task API",
