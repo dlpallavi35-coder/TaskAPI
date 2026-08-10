@@ -1,22 +1,29 @@
-# Task API (FastAPI + PostgreSQL + Docker)
+# Task API (FastAPI + PostgreSQL + Docker + Supabase Authentication)
 
-A REST API built with **FastAPI** and **PostgreSQL** that supports full CRUD (Create, Read, Update, Delete) operations for managing tasks.
+A RESTful Task Management API built with **FastAPI**, **PostgreSQL**, **Docker**, and **Supabase Authentication**.
 
-The application is containerized using **Docker Compose**, allowing both the API and PostgreSQL database to start with a single command.
+The API supports full CRUD operations for tasks, JWT-based user authentication, protected routes, logout functionality, and interactive API testing through Swagger UI.
 
 ---
 
 ## Features
 
-- Create tasks
-- View all tasks
-- View a task by ID
-- Update tasks
-- Delete tasks
-- Health check endpoint
-- PostgreSQL database
-- Docker Compose support
-- Persistent database using Docker volumes
+- User Signup
+- User Login
+- JWT Authentication using Supabase
+- Protected Profile Endpoint
+- Protected Dashboard Endpoint
+- User Logout
+- Create Tasks
+- View All Tasks
+- View Task by ID
+- Update Tasks
+- Delete Tasks
+- Health Check Endpoint
+- PostgreSQL Database
+- Docker Compose Support
+- Persistent Database using Docker Volumes
+- Swagger UI with Bearer Authentication
 
 ---
 
@@ -25,6 +32,7 @@ The application is containerized using **Docker Compose**, allowing both the API
 - Python
 - FastAPI
 - PostgreSQL
+- Supabase Authentication
 - Docker
 - Docker Compose
 - psycopg2
@@ -35,7 +43,7 @@ The application is containerized using **Docker Compose**, allowing both the API
 
 ## Project Structure
 
-```
+```text
 TaskAPI/
 │
 ├── main.py
@@ -47,42 +55,49 @@ TaskAPI/
 ├── .gitignore
 ├── README.md
 ├── images/
-│   └── database.png
+│   ├── postgres_task.png
+│   └── swagger.png
 ```
 
 ---
 
-## Environment Variables
+# Environment Variables
 
-Copy the example environment file.
+Create a `.env` file from the example.
 
-```
+### Linux / macOS
+
+```bash
 cp .env.example .env
 ```
 
-Windows Command Prompt
+### Windows Command Prompt
 
-```
+```cmd
 copy .env.example .env
 ```
 
-PowerShell
+### Windows PowerShell
 
-```
+```powershell
 Copy-Item .env.example .env
 ```
 
-The `.env` file should contain:
+Your `.env` file should contain:
 
-```
+```env
 DATABASE_URL=postgresql://postgres:dev@db:5432/tasks
+
+SUPABASE_URL=your_supabase_project_url
+
+SUPABASE_KEY=your_supabase_anon_key
 ```
 
-Do **not** commit `.env` to GitHub.
+> **Important:** Never commit your real `.env` file to GitHub.
 
 ---
 
-## Run the Project
+# Installation
 
 Clone the repository
 
@@ -96,74 +111,122 @@ Move into the project
 cd TaskAPI
 ```
 
-Copy
+Create your `.env` file from `.env.example`.
 
-```
-.env.example
-```
+---
 
-to
+# Run the Project
 
-```
-.env
-```
-
-Start everything
+Start the application and PostgreSQL using Docker.
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-The command starts
+This command starts
 
-- PostgreSQL database
-- FastAPI application
+- PostgreSQL Database
+- FastAPI Application
 
-Visit
+The API will be available at
+
+```
+http://127.0.0.1:8000
+```
+
+Swagger UI
 
 ```
 http://127.0.0.1:8000/docs
 ```
 
-to access the Swagger UI.
+---
+
+# Authentication
+
+## Step 1
+
+Create a new account
+
+```
+POST /auth/signup
+```
 
 ---
 
-## API Endpoints
+## Step 2
 
-| Method | Endpoint | Description | Success Code |
-|----------|----------------|-----------------------|-------------|
-| GET | / | Root endpoint | 200 |
-| GET | /health | Health check | 200 |
-| GET | /tasks | Get all tasks | 200 |
-| GET | /tasks/{id} | Get task by ID | 200 |
-| POST | /tasks | Create task | 201 |
-| PUT | /tasks/{id} | Update task | 200 |
-| DELETE | /tasks/{id} | Delete task | 204 |
+Login
+
+```
+POST /auth/login
+```
+
+Copy the returned **access_token**.
+
+---
+
+## Step 3
+
+Open Swagger
+
+```
+http://127.0.0.1:8000/docs
+```
+
+Click the **Authorize** button.
+
+Paste
+
+```
+Bearer <your_access_token>
+```
+
+Now you can access all protected endpoints.
+
+---
+
+# API Reference
+
+| Method | Endpoint | Authentication | Description |
+|---------|----------|---------------|-------------|
+| POST | `/auth/signup` | No | Register a new user |
+| POST | `/auth/login` | No | Login and receive JWT tokens |
+| POST | `/auth/logout` | Yes | Logout current user |
+| GET | `/public/info` | No | Public endpoint |
+| GET | `/protected/profile` | Yes | View authenticated user's profile |
+| GET | `/protected/dashboard` | Yes | Protected dashboard |
+| GET | `/` | No | Root endpoint |
+| GET | `/health` | No | Health check |
+| GET | `/tasks` | No | Get all tasks |
+| GET | `/tasks/{id}` | No | Get task by ID |
+| POST | `/tasks` | No | Create task |
+| PUT | `/tasks/{id}` | No | Update task |
+| DELETE | `/tasks/{id}` | No | Delete task |
 
 Unknown task IDs return **404 Not Found**.
 
 ---
 
-## Example curl Request
+# Example Request
 
-Create a new task
+Create a task
 
 ```bash
-curl -i -X POST http://127.0.0.1:8000/tasks \
+curl -X POST http://127.0.0.1:8000/tasks \
 -H "Content-Type: application/json" \
 -d "{\"title\":\"Learn Docker\"}"
 ```
 
-Example response
+Response
 
-```
+```http
 HTTP/1.1 201 Created
 ```
 
 ---
 
-## Database Persistence
+# Database Persistence
 
 The PostgreSQL database uses a Docker volume.
 
@@ -173,33 +236,43 @@ After creating tasks,
 docker compose down
 ```
 
-and then
+then
 
 ```bash
 docker compose up
 ```
 
-your tasks remain in the database because Docker preserves the data inside the volume.
+all previously created tasks remain available because the database volume is persistent.
 
 ---
 
-## Database Screenshot
+# Screenshots
 
-The screenshot below shows the data stored in the PostgreSQL database.
+## PostgreSQL Database
 
-![Database Screenshot](images/postgres_task.png)
+```markdown
+![Database](images/postgres_task.png)
+```
 
 ---
 
-## Requirements
+## Swagger UI with Bearer Authentication
 
-Python dependencies are listed in
+```markdown
+![Swagger UI](images/swagger.png)
+![Swagger UI](images/swagger2.png)
+```
+
+---
+
+# Requirements
+
+All Python dependencies are listed in
 
 ```
 requirements.txt
 ```
 
-Docker installs these automatically while building the application image.
+Docker installs them automatically while building the application image.
 
 ---
-
