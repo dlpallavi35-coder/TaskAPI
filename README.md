@@ -258,10 +258,10 @@ all previously created tasks remain available because the database volume is per
 
 ## Swagger UI with Bearer Authentication
 
-```markdown
+
 ![Swagger UI](images/swagger.png)
 ![Swagger UI](images/swagger2.png)
-```
+
 
 ---
 
