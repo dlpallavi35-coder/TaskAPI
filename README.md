@@ -250,17 +250,18 @@ all previously created tasks remain available because the database volume is per
 
 ## PostgreSQL Database
 
-```markdown
+
 ![Database](images/postgres_task.png)
-```
+
 
 ---
 
 ## Swagger UI with Bearer Authentication
 
+![Swagger UI](images/swagger2.png)
 
 ![Swagger UI](images/swagger.png)
-![Swagger UI](images/swagger2.png)
+
 
 
 ---
