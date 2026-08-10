@@ -126,23 +126,34 @@ from fastapi import Request
 
 @app.get("/protected/profile", summary="Protected profile")
 def protected_profile(authorization: str = Header(None)):
-    print("Authorization header:", authorization)
+
+    # Check if Authorization header exists
     if (
         authorization is None
         or not authorization.startswith("Bearer ")
         or authorization.split("Bearer ")[1].strip() == ""
     ):
-        raise HTTPException(
+        return JSONResponse(
             status_code=401,
-            detail="Access token required"
+            content={"error": "Access token required"}
         )
 
     token = authorization.split("Bearer ")[1]
 
-    return {
-        "message": "Access token received",
-        "token": token
-    }
+    try:
+        response = supabase.auth.get_user(token)
+
+        return {
+            "id": response.user.id,
+            "email": response.user.email,
+            "created_at": response.user.created_at
+        }
+
+    except Exception:
+        return JSONResponse(
+            status_code=401,
+            content={"error": "Invalid or expired token"}
+        )
 # -----------------------------
 # Get All Tasks
 # -----------------------------
